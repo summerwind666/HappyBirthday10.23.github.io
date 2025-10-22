@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生日快乐！Summer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Comic Sans MS', '微软雅黑', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffb6c1, #ffd700);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            height: 700px;
+            perspective: 2000px;
+            position: relative;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(255, 105, 180, 0.3);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            overflow: hidden;
+        }
+
+        .page:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="20" cy="20" r="3" fill="%23ffb6c1" opacity="0.4"/><circle cx="50" cy="40" r="4" fill="%23ffd700" opacity="0.4"/><circle cx="80" cy="70" r="2" fill="%23ff69b4" opacity="0.4"/><circle cx="30" cy="80" r="3" fill="%23ffa500" opacity="0.4"/></svg>');
+            opacity: 0.2;
+            z-index: -1;
+        }
+
+        .page h1 {
+            color: #ff69b4;
+            font-size: 3.5rem;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 5px rgba(255, 182, 193, 0.5);
+            position: relative;
+        }
+
+        .page h1:after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 5px;
+            background: linear-gradient(to right, #ff69b4, #ffd700);
+            border-radius: 5px;
+        }
+
+        .page p {
+            font-size: 1.4rem;
+            color: #ff4500;
+            text-align: center;
+            line-height: 1.8;
+            max-width: 90%;
+            margin: 15px 0;
+        }
+
+        .page .content {
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .images-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .cake-img, .balloon-img, .candle-img {
+            width: 120px;
+            height: 120px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            filter: drop-shadow(0 5px 10px rgba(255, 105, 180, 0.3));
+        }
+
+        .cake-img {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="20" y="60" width="60" height="20" rx="5" fill="%23FFB6C1"/><rect x="30" y="40" width="40" height="20" rx="5" fill="%23FF69B4"/><rect x="40" y="20" width="20" height="20" rx="5" fill="%23FF1493"/><circle cx="50" cy="15" r="5" fill="%23FFFF00"/></svg>');
+        }
+
+        .balloon-img {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50,20 C60,10 80,15 80,30 C80,45 60,60 50,70 C40,60 20,45 20,30 C20,15 40,10 50,20 Z" fill="%23FF4500"/><path d="M50,70 L50,90" stroke="%23FF69B4" stroke-width="3"/></svg>');
+        }
+
+        .candle-img {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="45" y="30" width="10" height="50" fill="%23FFD700"/><path d="M50,20 C52,15 55,15 55,20 C55,25 52,25 50,20 Z" fill="%23FF0000"/></svg>');
+        }
+
+        .editable-area {
+            width: 90%;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 3px dashed #ff69b4;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            color: #ff4500;
+            resize: none;
+            outline: none;
+        }
+
+        .editable-area:focus {
+            border-style: solid;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(to right, #ff69b4, #ffa500);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .music-control {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        .music-control i {
+            font-size: 24px;
+            color: #ff69b4;
+        }
+
+        .page-counter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff69b4;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                height: 500px;
+            }
+            
+            .page h1 {
+                font-size: 2.5rem;
+            }
+            
+            .page p {
+                font-size: 1.2rem;
+            }
+            
+            .cake-img, .balloon-img, .candle-img {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                height: 450px;
+            }
+            
+            .page h1 {
+                font-size: 2rem;
+            }
+            
+            .page p {
+                font-size: 1rem;
+            }
+            
+            .images-container {
+                gap: 10px;
+            }
+            
+            .cake-img, .balloon-img, .candle-img {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .editable-area {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page 1 -->
+        <div class="page active" id="page1">
+            <h1>Happy Birthday!Summer~</h1>
+            <div class="content">
+                <div class="images-container">
+                    <div class="cake-img"></div>
+                    <div class="balloon-img"></div>
+                    <div class="candle-img"></div>
+                </div>
+                <p>在这个特别的日子里，愿所有的美好都围绕着你！</p >
+            </div>
+            <div class="page-counter">1 / 6</div>
+            <div class="controls">
+                <button class="btn next-btn">下一页</button>
+            </div>
+        </div>
+                
+        <!-- Page 2 -->
+        <div class="page" id="page2">
+            <h1>生日祝福语</h1>
+            <div class="content">
+                <p>"岁月如歌，生辰如诗，愿你的人生如夏花般绚烂。"</p >
+                <p>"朱颜长似 头上花枝 岁岁年年"</p >
+                <p>"时光飞逝，岁月如梭，但你的笑容永远如十八岁般灿烂。"</p >
+                <p>"良辰吉日时时有，锦瑟年华岁岁拥"<p>
+            </div>
+            <div class="page-counter">2 / 6</div>
+            <div class="controls">
+                <button class="btn prev-btn">上一页</button>
+                <button class="btn next-btn">下一页</button>
+            </div>
+        </div>
+        
+        <!-- Page 3 -->
+        <div class="page" id="page3">
+            <h1>生日愿望</h1>
+            <div class="content">
+                <p>来许个愿吧（网页应该不保存，而且我也看不到写的哦，如果想增加神秘感也可以不留痕迹，将愿望留在心里，肯定会实现哦）：</p >
+                <textarea class="editable-area" placeholder="在这里写下你的生日愿望..."></textarea>
+            </div>
+            <div class="page-counter">3 / 6</div>
+            <div class="controls">
+                <button class="btn prev-btn">上一页</button>
+                <button class="btn next-btn">下一页</button>
+            </div>
+        </div>
+        
+        <!-- Page 4 -->
+        <div class="page" id="page4">
+            <h1>永远的18岁</h1>
+            <div class="content">
+                <div class="images-container">
+                    <div class="cake-img"></div>
+                    <div class="candle-img"></div>
+                    <div class="balloon-img"></div>
+                </div>
+                <p>愿时光永远停留在你最美好的年华</p >
+                    <p>（希望今后每天都很美好）</p>
+                <p>Summer永远18岁哦，青春永驻！</p >
+            </div>
+            <div class="page-counter">4 / 6</div>
+            <div class="controls">
+                <button class="btn prev-btn">上一页</button>
+                <button class="btn next-btn">下一页</button>
+            </div>
+        </div>
+        
+        <!-- Page 5 -->
+        <div class="page" id="page5">
+            <h1>生日快乐</h1>
+            <div class="content">
+                <p>每一年的生日都是新的开始</p >
+                <p>每一次的祝福都是诚心诚意</p >
+                <div class="images-container">
+                    <div class="balloon-img"></div>
+                    <div class="cake-img"></div>
+                    <div class="candle-img"></div>
+                </div>
+                <p>愿你的每一个生日都充满惊喜与欢乐</p >
+                <p>我会努力实现</p >
+            </div>
+            <div class="page-counter">5 / 6</div>
+            <div class="controls">
+                <button class="btn prev-btn">上一页</button>
+                <button class="btn next-btn">下一页</button>
+            </div>
+        </div>
+        
+        <!-- Page 6 -->
+        <div class="page" id="page6">
+            <h1>再次祝福</h1>
+            <div class="content">
+                <p>生日快乐！Summer~</p >
+                <p>愿你的每一天都如生日般快乐</p >
+                <div class="images-container">
+                    <div class="cake-img"></div>
+                    <div class="balloon-img"></div>
+                    <div class="candle-img"></div>
+                </div>
+                <p>"烟火向星辰，所愿皆成真"  愿望一定会实现的！</p>
+                <p>要天天快乐哦</p >
+            </div>
+            <div class="page-counter">6 / 6</div>
+            <div class="controls">
+                <button class="btn prev-btn">上一页</button>
+                <button class="btn firework-btn">惊喜按钮</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="music-control">
+        <i>♪</i>
+    </div>
+    
+    <audio id="birthdaySong" loop>
+        <source src="/1022/HappyBirthday Summer.m4a" type="audio/mpeg">
+    </audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pages = document.querySelectorAll('.page');
+            const nextButtons = document.querySelectorAll('.next-btn');
+            const prevButtons = document.querySelectorAll('.prev-btn');
+            const fireworkBtn = document.querySelector('.firework-btn');
+            const musicControl = document.querySelector('.music-control');
+            const birthdaySong = document.getElementById('birthdaySong');
+            let currentPage = 0;
+            let musicPlaying = false;
+            
+            // 初始化页面
+            pages.forEach((page, index) => {
+                if (index !== 0) {
+                    page.style.transform = 'rotateY(180deg)';
+                }
+            });
+            
+            // 下一页功能
+            nextButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    if (currentPage < pages.length - 1) {
+                        pages[currentPage].style.transform = 'rotateY(-180deg)';
+                        currentPage++;
+                        pages[currentPage].style.transform = 'rotateY(0deg)';
+                    }
+                });
+            });
+            
+            // 上一页功能
+            prevButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    if (currentPage > 0) {
+                        pages[currentPage].style.transform = 'rotateY(180deg)';
+                        currentPage--;
+                        pages[currentPage].style.transform = 'rotateY(0deg)';
+                    }
+                });
+            });
+            
+            // 烟花效果
+            fireworkBtn.addEventListener('click', function() {
+                createFireworks(30);
+            });
+            
+            function createFireworks(count) {
+                const colors = ['#ff69b4', '#ff4500', '#ffd700', '#ffa500', '#ff1493'];
+                
+                for (let i = 0; i < count; i++) {
+                    const firework = document.createElement('div');
+                    firework.classList.add('firework');
+                    
+                    // 随机位置
+                    const posX = Math.random() * window.innerWidth;
+                    const posY = Math.random() * window.innerHeight;
+                    
+                    // 随机颜色
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    firework.style.left = `${posX}px`;
+                    firework.style.top = `${posY}px`;
+                    firework.style.backgroundColor = color;
+                    firework.style.boxShadow = `0 0 10px 2px ${color}`;
+                    
+                    document.body.appendChild(firework);
+                    
+                    // 动画
+                    const size = Math.random() * 10 + 5;
+                    const animDuration = Math.random() * 2 + 1;
+                    
+                    firework.style.width = `${size}px`;
+                    firework.style.height = `${size}px`;
+                    firework.style.animation = `explode ${animDuration}s ease-out forwards`;
+                    
+                    // 移除元素
+                    setTimeout(() => {
+                        firework.remove();
+                    }, animDuration * 1000);
+                }
+            }
+            
+            // 添加烟花动画关键帧
+            const style = document.createElement('style');
+            style.innerHTML = `
+                @keyframes explode {
+                    0% {
+                        transform: scale(1);
+                        opacity: 1;
+                    }
+                    100% {
+                        transform: scale(10);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // 音乐控制
+            musicControl.addEventListener('click', function() {
+                if (musicPlaying) {
+                    birthdaySong.pause();
+                    musicControl.innerHTML = '<i>♪</i>';
+                } else {
+                    birthdaySong.play().catch(e => console.log('Autoplay prevented:', e));
+                    musicControl.innerHTML = '<i>🔊</i>';
+                }
+                musicPlaying = !musicPlaying;
+            });
+            
+            // 尝试自动播放音乐（需要用户交互）
+            document.body.addEventListener('click', function initAudio() {
+                if (!musicPlaying) {
+                    birthdaySong.play().catch(e => console.log('Autoplay prevented:', e));
+                    musicPlaying = true;
+                    musicControl.innerHTML = '<i>🔊</i>';
+                }
+                document.body.removeEventListener('click', initAudio);
+            });
+        });
+    </script>
+</body>
+</html>
